@@ -1,1 +1,1133 @@
-c:\Users\USER\.gemini\antigravity\scratch\gongka_prototype\index.html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>공카 - 공부하기 좋은 카페 찾기</title>
+  <!-- Pretendard 웹폰트 적용 -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+  <style>
+    /* 디자인 시스템 및 공통 스타일 정의 */
+    :root {
+      --bg-warm: #FAF9F6;
+      --bg-card: #FFFFFF;
+      --primary: #1B4D3E; /* 딥 포레스트 그린 */
+      --primary-light: #E8EFEA;
+      --primary-hover: #123329;
+      --accent: #D4A373; /* 웜 앰버 */
+      --accent-light: #F9F3EB;
+      --text-main: #2D312E;
+      --text-sub: #7A827C;
+      --border-color: #E6E5E0;
+      
+      /* 혼잡도 & 소음 상태 색상 */
+      --status-green: #2D6A4F;
+      --status-green-bg: #E8F5E9;
+      --status-yellow: #D4A373;
+      --status-yellow-bg: #FFF8E1;
+      --status-red: #E63946;
+      --status-red-bg: #FFEBEE;
+      
+      /* 그림자 */
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 24px rgba(27, 77, 62, 0.08);
+      --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.12);
+      
+      --transition-default: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #ECEAE4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: var(--text-main);
+      overflow: hidden;
+    }
+    /* 스마트폰 모바일 화면 프레임 (데스크톱 뷰 대응) */
+    .phone-container {
+      width: 390px;
+      height: 844px;
+      background-color: var(--bg-warm);
+      border: 12px solid #1E201E;
+      border-radius: 48px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transform: scale(1);
+      transition: var(--transition-default);
+    }
+    /* 노치 / 다이내믹 아일랜드 흉내 */
+    .phone-notch {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110px;
+      height: 30px;
+      background-color: #1E201E;
+      border-radius: 20px;
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .phone-notch::before {
+      content: '';
+      width: 12px;
+      height: 12px;
+      background-color: #0c0d0c;
+      border-radius: 50%;
+      position: absolute;
+      right: 20px;
+    }
+    /* 반응형 스타일 - 실제 모바일 디바이스일 경우 프레임 제거 */
+    @media (max-width: 480px) {
+      body {
+        background-color: var(--bg-warm);
+      }
+      .phone-container {
+        width: 100%;
+        height: 100vh;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .phone-notch {
+        display: none; /* 실제 모바일에서는 노치 숨김 */
+      }
+    }
+    /* 헤더 영역 */
+    header {
+      background-color: rgba(250, 249, 246, 0.9);
+      backdrop-filter: blur(10px);
+      padding: 40px 20px 14px 20px; /* 노치 높이 고려 */
+      border-bottom: 1px solid var(--border-color);
+      z-index: 100;
+      position: sticky;
+      top: 0;
+    }
+    @media (max-width: 480px) {
+      header {
+        padding-top: 20px;
+      }
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .logo-icon {
+      width: 28px;
+      height: 28px;
+      fill: var(--primary);
+    }
+    .logo-text {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+    }
+    /* 대학교 설정 및 검색바 목업 */
+    .search-bar-mock {
+      display: flex;
+      align-items: center;
+      background-color: #EFEFE9;
+      border-radius: 12px;
+      padding: 10px 14px;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-sub);
+      cursor: not-allowed;
+    }
+    .search-icon {
+      width: 16px;
+      height: 16px;
+      stroke: var(--text-sub);
+      stroke-width: 2;
+      fill: none;
+    }
+    .univ-tag {
+      background-color: var(--primary);
+      color: white;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+    /* 메인 스크롤 콘텐츠 */
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    /* 스크롤바 커스텀 */
+    .content-area::-webkit-scrollbar {
+      width: 4px;
+    }
+    .content-area::-webkit-scrollbar-thumb {
+      background-color: rgba(0, 0, 0, 0.1);
+      border-radius: 2px;
+    }
+    /* 가상 지도 영역 */
+    .map-container {
+      height: 250px;
+      background-color: #E4E7E0;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+    /* SVG 스타일로 만든 가상 지도 */
+    .fake-map-svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    /* 내 위치 표시 */
+    .my-location-marker {
+      position: absolute;
+      top: 48%;
+      left: 45%;
+      transform: translate(-50%, -50%);
+      width: 18px;
+      height: 18px;
+      background-color: #4285F4;
+      border: 3px solid white;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(66, 133, 244, 0.5);
+      z-index: 10;
+    }
+    .my-location-marker::after {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      width: 24px;
+      height: 24px;
+      border: 2px solid rgba(66, 133, 244, 0.4);
+      border-radius: 50%;
+      animation: pulse-gps 2s infinite ease-out;
+    }
+    @keyframes pulse-gps {
+      0% { transform: scale(0.6); opacity: 1; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+    /* 지도 위의 카페 핀 */
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      cursor: pointer;
+      z-index: 20;
+      transition: var(--transition-default);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .map-pin.fade-out {
+      opacity: 0.15;
+      pointer-events: none;
+    }
+    .pin-tooltip {
+      background-color: rgba(45, 49, 46, 0.95);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: bold;
+      white-space: nowrap;
+      margin-bottom: 4px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      pointer-events: none;
+      transform: scale(0.9);
+      transition: var(--transition-default);
+    }
+    .map-pin:hover .pin-tooltip, .map-pin.active .pin-tooltip {
+      transform: scale(1.05);
+      background-color: var(--primary);
+    }
+    .pin-marker {
+      width: 32px;
+      height: 32px;
+      background-color: var(--bg-card);
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      border: 2px solid var(--primary);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      transition: var(--transition-default);
+    }
+    .map-pin.active .pin-marker {
+      transform: rotate(-45deg) scale(1.2);
+      border-color: var(--accent);
+      z-index: 30;
+    }
+    .pin-icon-wrap {
+      transform: rotate(45deg); /* 회전 보정 */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .pin-icon {
+      width: 16px;
+      height: 16px;
+    }
+    /* 실시간 상태 점 (핀 우측 하단) */
+    .status-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      bottom: -1px;
+      right: -1px;
+      border: 1.5px solid white;
+    }
+    /* 상태 색상 매핑 */
+    .status-dot.green { background-color: var(--status-green); }
+    .status-dot.yellow { background-color: var(--status-yellow); }
+    .status-dot.red { background-color: var(--status-red); }
+    /* 필터 탭 바 */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      padding: 14px 16px;
+      background-color: var(--bg-warm);
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      border-bottom: 1px solid var(--border-color);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+    .filter-btn {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: var(--transition-default);
+      box-shadow: var(--shadow-sm);
+    }
+    .filter-btn:hover {
+      background-color: #f4f3ed;
+    }
+    .filter-btn.active {
+      background-color: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    /* 카페 리스트 영역 */
+    .cafe-list-section {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background-color: var(--bg-warm);
+    }
+    .list-header {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+    .list-header span {
+      color: var(--primary);
+    }
+    /* 카페 카드 */
+    .cafe-card {
+      background-color: var(--bg-card);
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: var(--transition-default);
+      position: relative;
+    }
+    .cafe-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #d1cfc7;
+    }
+    .cafe-card.active-card {
+      border: 2px solid var(--primary);
+      background-color: var(--primary-light) !important;
+    }
+    .cafe-card.active-card .report-btn {
+      background-color: var(--primary);
+      color: white;
+    }
+    .cafe-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .cafe-title-area {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .cafe-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .cafe-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cafe-dist {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    /* 실시간 정보 뱃지 그룹 */
+    .status-badges {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    /* 상태 뱃지 테마 */
+    .status-badge.green {
+      background-color: var(--status-green-bg);
+      color: var(--status-green);
+    }
+    .status-badge.yellow {
+      background-color: var(--status-yellow-bg);
+      color: var(--status-yellow);
+    }
+    .status-badge.red {
+      background-color: var(--status-red-bg);
+      color: var(--status-red);
+    }
+    /* 편의시설 태그 */
+    .features-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .feature-tag {
+      background-color: #F0EFE9;
+      color: #555A56;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+    /* 콘센트 강조 태그 */
+    .feature-tag.outlets-high {
+      background-color: #EAF4F2;
+      color: var(--primary);
+      font-weight: 700;
+      border: 0.5px solid rgba(27, 77, 98, 0.2);
+    }
+    /* 제보 액션 라인 */
+    .card-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      border-top: 1px solid #ECEAE4;
+      padding-top: 12px;
+      margin-top: 4px;
+    }
+    .report-btn {
+      background-color: #EFEFE9;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: var(--transition-default);
+    }
+    .report-btn:hover {
+      background-color: var(--primary);
+      color: white;
+    }
+    .card-click-notice {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      font-size: 10px;
+      color: var(--text-sub);
+      background: #f1f0ec;
+      padding: 2px 6px;
+      border-radius: 4px;
+      opacity: 0.8;
+      pointer-events: none;
+    }
+    /* 바텀 시트 (제보 모달) */
+    .bottom-sheet-backdrop {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.4);
+      z-index: 500;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition-default);
+      backdrop-filter: blur(2px);
+    }
+    .bottom-sheet-backdrop.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    .bottom-sheet {
+      position: absolute;
+      bottom: -100%;
+      left: 0;
+      width: 100%;
+      background-color: var(--bg-card);
+      border-radius: 28px 28px 0 0;
+      box-shadow: 0 -8px 32px rgba(0,0,0,0.15);
+      z-index: 600;
+      transition: bottom 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      padding: 16px 20px 30px 20px;
+    }
+    .bottom-sheet.active {
+      bottom: 0;
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background-color: var(--border-color);
+      border-radius: 2px;
+      margin: 0 auto 16px auto;
+    }
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .sheet-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: var(--text-sub);
+      cursor: pointer;
+      font-weight: 300;
+    }
+    /* 제보 폼 스타일 */
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      display: block;
+    }
+    /* 라디오 버튼 그룹 디자인 */
+    .radio-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .radio-card {
+      position: relative;
+    }
+    .radio-card input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .radio-card-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background-color: var(--bg-warm);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: var(--transition-default);
+      gap: 4px;
+    }
+    .radio-card input[type="radio"]:checked + .radio-card-label {
+      border-color: var(--primary);
+      background-color: var(--primary-light);
+      color: var(--primary);
+    }
+    .status-emoji {
+      font-size: 20px;
+    }
+    /* 제보 제출 버튼 */
+    .submit-btn {
+      width: 100%;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: var(--transition-default);
+      margin-top: 8px;
+    }
+    .submit-btn:hover {
+      background-color: var(--primary-hover);
+    }
+    /* 성공 알림 토스트 */
+    .toast {
+      position: absolute;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background-color: rgba(27, 77, 62, 0.95);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 1000;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toast.active {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-icon {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: white;
+      stroke-width: 2.5;
+    }
+    /* 캠퍼스 랜드마크 마커 */
+    .landmark-marker {
+      position: absolute;
+      background-color: rgba(255, 255, 255, 0.85);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 9px;
+      font-weight: 800;
+      color: #555;
+      border: 1px solid #ccc;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      pointer-events: none;
+    }
+    .landmark-univ { top: 15%; left: 35%; border-color: var(--primary); color: var(--primary); }
+    .landmark-station { top: 85%; left: 15%; border-color: #4285F4; color: #4285F4; }
+    .landmark-park { top: 55%; left: 78%; border-color: #2D6A4F; color: #2D6A4F; }
+  </style>
+</head>
+<body>
+  <!-- 스마트폰 프레임 -->
+  <div class="phone-container">
+    <!-- 노치 영역 -->
+    <div class="phone-notch"></div>
+    <!-- 헤더 -->
+    <header>
+      <div class="header-top">
+        <div class="logo-container">
+          <!-- 커피 컵과 그래듀에이션 캡이 합쳐진 형태의 로고 SVG -->
+          <svg class="logo-icon" viewBox="0 0 24 24">
+            <path d="M2,21H20V19H2V21M20,8H18V5H20M20,3H4v10a4,4,0,0,0,4,4h6a4,4,0,0,0,4-4v-3h2a2,2,0,0,0,2-2V5a2,2,0,0,0-2-2M9,13.5l1.5-1.5,1.5,1.5L16.5,9,15,7.5,12,10.5,10.5,9,7.5,12,9,13.5Z" />
+          </svg>
+          <span class="logo-text">공카</span>
+        </div>
+        <span class="univ-tag">한국대학교</span>
+      </div>
+      <!-- 대학교 주변 검색바 목업 -->
+      <div class="search-bar-mock">
+        <svg class="search-icon" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span>대학가 주변 공부하기 좋은 카페 검색...</span>
+      </div>
+    </header>
+    <!-- 메인 콘텐츠 영역 -->
+    <div class="content-area">
+      
+      <!-- 가상 지도 (SVG) -->
+      <div class="map-container" id="map-view">
+        <svg class="fake-map-svg" viewBox="0 0 400 250" preserveAspectRatio="none">
+          <!-- 배경 (블록) -->
+          <rect width="400" height="250" fill="#E8EBE4" />
+          
+          <!-- 캠퍼스 구역 -->
+          <rect x="0" y="0" width="180" height="60" fill="#D3E0D8" rx="8" />
+          <text x="15" y="35" fill="#4B6655" font-size="11" font-weight="bold">한국대 캠퍼스</text>
+          
+          <!-- 공원 구역 -->
+          <ellipse cx="340" cy="140" rx="50" ry="40" fill="#C5D3C1" />
+          <text x="315" y="145" fill="#3B5932" font-size="10" font-weight="bold">학림공원</text>
+          <!-- 도로 레이아웃 -->
+          <!-- 대학로 (가로) -->
+          <rect x="0" y="70" width="400" height="26" fill="#F4F3ED" />
+          <line x1="0" y1="83" x2="400" y2="83" stroke="#DCD9D0" stroke-dasharray="6,4" stroke-width="1" />
+          <text x="210" y="86" fill="#A8A49A" font-size="8" font-weight="bold">대학로</text>
+          <!-- 지선도로 (세로 1) -->
+          <rect x="180" y="0" width="22" height="250" fill="#F4F3ED" />
+          <line x1="191" y1="0" x2="191" y2="250" stroke="#DCD9D0" stroke-dasharray="6,4" stroke-width="1" />
+          <text x="187" y="160" fill="#A8A49A" font-size="8" font-weight="bold" transform="rotate(90,187,160)">학관길</text>
+          
+          <!-- 지선도로 (세로 2) -->
+          <rect x="290" y="0" width="20" height="250" fill="#F4F3ED" />
+          <text x="296" y="210" fill="#A8A49A" font-size="8" font-weight="bold" transform="rotate(90,296,210)">정문길</text>
+          <!-- 서브웨이 라인 -->
+          <rect x="0" y="210" width="130" height="30" fill="#E8DCD1" rx="4" />
+          <text x="10" y="228" fill="#806144" font-size="9" font-weight="bold">혜화역 4번출구</text>
+        </svg>
+        <!-- 내 위치 마커 -->
+        <div class="my-location-marker" title="내 위치"></div>
+        <!-- 캠퍼스 랜드마크 안내 텍스트 -->
+        <div class="landmark-marker landmark-univ">정문</div>
+        <div class="landmark-marker landmark-station">지하철역</div>
+        <div class="landmark-marker landmark-park">공원</div>
+        <!-- 카페 핀들이 렌더링될 컨테이너 -->
+        <div id="pins-container"></div>
+      </div>
+      <!-- 필터 바 -->
+      <div class="filter-bar">
+        <button class="filter-btn" id="filter-quiet" onclick="toggleFilter('quiet')">
+          <span>🤫</span> 조용한 카페만 보기
+        </button>
+        <button class="filter-btn" id="filter-outlets" onclick="toggleFilter('outlets')">
+          <span>🔌</span> 콘센트 많은 카페만 보기
+        </button>
+      </div>
+      <!-- 카페 리스트 섹션 -->
+      <div class="cafe-list-section">
+        <div class="list-header">
+          <span>내 주변 추천 카페</span>
+          <span style="font-size: 11px; font-weight: 500; color: var(--text-sub);">실시간 혼잡도순</span>
+        </div>
+        <!-- 카페 리스트 카드가 들어갈 컨테이너 -->
+        <div id="cafe-list-container" style="display: flex; flex-direction: column; gap: 14px;"></div>
+      </div>
+    </div>
+    <!-- 바텀 시트 배경 (딤) -->
+    <div class="bottom-sheet-backdrop" id="sheet-backdrop" onclick="closeReportSheet()"></div>
+    <!-- 바텀 시트 (제보 양식) -->
+    <div class="bottom-sheet" id="report-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title" id="sheet-cafe-name">카페 제보하기</div>
+        <button class="sheet-close" onclick="closeReportSheet()">✕</button>
+      </div>
+      <!-- 제보 폼 -->
+      <div>
+        <!-- 소음 선택 -->
+        <div class="form-group">
+          <label class="form-label">🔊 현재 소음 수준은 어떤가요?</label>
+          <div class="radio-group">
+            <div class="radio-card">
+              <input type="radio" id="noise-quiet" name="noise" value="quiet">
+              <label for="noise-quiet" class="radio-card-label">
+                <span class="status-emoji">🤫</span>
+                <span>조용함</span>
+              </label>
+            </div>
+            <div class="radio-card">
+              <input type="radio" id="noise-normal" name="noise" value="normal">
+              <label for="noise-normal" class="radio-card-label">
+                <span class="status-emoji">🔉</span>
+                <span>보통</span>
+              </label>
+            </div>
+            <div class="radio-card">
+              <input type="radio" id="noise-noisy" name="noise" value="noisy">
+              <label for="noise-noisy" class="radio-card-label">
+                <span class="status-emoji">📢</span>
+                <span>시끄러움</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <!-- 자리 선택 -->
+        <div class="form-group">
+          <label class="form-label">🪑 현재 빈자리 상황은 어떤가요?</label>
+          <div class="radio-group">
+            <div class="radio-card">
+              <input type="radio" id="seats-spacious" name="seats" value="spacious">
+              <label for="seats-spacious" class="radio-card-label">
+                <span class="status-emoji">🍀</span>
+                <span>널널함</span>
+              </label>
+            </div>
+            <div class="radio-card">
+              <input type="radio" id="seats-normal" name="seats" value="normal">
+              <label for="seats-normal" class="radio-card-label">
+                <span class="status-emoji">☕</span>
+                <span>보통</span>
+              </label>
+            </div>
+            <div class="radio-card">
+              <input type="radio" id="seats-full" name="seats" value="full">
+              <label for="seats-full" class="radio-card-label">
+                <span class="status-emoji">⚠️</span>
+                <span>만석</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <button class="submit-btn" onclick="submitReport()">제보 완료</button>
+      </div>
+    </div>
+    <!-- 성공 알림 토스트 -->
+    <div class="toast" id="toast-message">
+      <svg class="toast-icon" viewBox="0 0 24 24">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <span>실시간 제보가 정상적으로 반영되었습니다!</span>
+    </div>
+  </div>
+  <script>
+    // 상태 사전 정의 및 텍스트 매핑
+    const NOISE_LABELS = {
+      quiet: { text: "조용함", class: "green" },
+      normal: { text: "보통", class: "yellow" },
+      noisy: { text: "시끄러움", class: "red" }
+    };
+    const SEAT_LABELS = {
+      spacious: { text: "널널함", class: "green" },
+      normal: { text: "보통", class: "yellow" },
+      full: { text: "만석", class: "red" }
+    };
+    // 1. 카페 기본 데이터 상태
+    let cafes = [
+      {
+        id: 1,
+        name: "공카카페 정문점",
+        distance: 120,
+        features: ["콘센트 많음", "와이파이 빠름", "24시간"],
+        noise: "quiet",
+        seats: "spacious",
+        hasManyOutlets: true,
+        coords: { x: 35, y: 35 } // map container width/height percentage
+      },
+      {
+        id: 2,
+        name: "열공커피 대학로점",
+        distance: 210,
+        features: ["콘센트 보통", "스터디룸", "무릎담요 제공"],
+        noise: "normal",
+        seats: "normal",
+        hasManyOutlets: false,
+        coords: { x: 62, y: 28 }
+      },
+      {
+        id: 3,
+        name: "노마드 랩",
+        distance: 350,
+        features: ["콘센트 많음", "1인 독서실석", "통창 뷰"],
+        noise: "quiet",
+        seats: "normal",
+        hasManyOutlets: true,
+        coords: { x: 22, y: 72 }
+      },
+      {
+        id: 4,
+        name: "카페 피치",
+        distance: 480,
+        features: ["콘센트 적음", "베이커리 맛집", "테라스석"],
+        noise: "noisy",
+        seats: "full",
+        hasManyOutlets: false,
+        coords: { x: 74, y: 58 }
+      }
+    ];
+    // 필터 상태
+    let activeFilters = {
+      quiet: false,
+      outlets: false
+    };
+    // 제보 중인 카페 ID 임시 보관
+    let reportingCafeId = null;
+    
+    // 현재 지도 및 리스트의 하이라이트 활성 카페 ID
+    let highlightedCafeId = null;
+    // 2. 컴포넌트 렌더링 함수
+    function init() {
+      renderMapPins();
+      renderCafeList();
+    }
+    // 2-1. 가상 지도 위에 핀 렌더링
+    function renderMapPins() {
+      const container = document.getElementById('pins-container');
+      container.innerHTML = '';
+      cafes.forEach(cafe => {
+        // 필터링 부합 여부 계산
+        const matchesQuiet = !activeFilters.quiet || cafe.noise === 'quiet';
+        const matchesOutlets = !activeFilters.outlets || cafe.hasManyOutlets;
+        const isVisible = matchesQuiet && matchesOutlets;
+        const pin = document.createElement('div');
+        pin.className = `map-pin ${!isVisible ? 'fade-out' : ''} ${highlightedCafeId === cafe.id ? 'active' : ''}`;
+        pin.style.left = `${cafe.coords.x}%`;
+        pin.style.top = `${cafe.coords.y}%`;
+        pin.id = `pin-${cafe.id}`;
+        
+        // 소음과 좌석의 혼잡도 종합 점수 핀 색상 매핑
+        let statusColorClass = 'green';
+        if (cafe.noise === 'noisy' || cafe.seats === 'full') {
+          statusColorClass = 'red';
+        } else if (cafe.noise === 'normal' || cafe.seats === 'normal') {
+          statusColorClass = 'yellow';
+        }
+        pin.innerHTML = `
+          <div class="pin-tooltip">${cafe.name}</div>
+          <div class="pin-marker">
+            <div class="pin-icon-wrap">
+              <svg class="pin-icon" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5">
+                <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+                <line x1="6" y1="2" x2="6" y2="4"></line>
+                <line x1="10" y1="2" x2="10" y2="4"></line>
+                <line x1="14" y1="2" x2="14" y2="4"></line>
+              </svg>
+            </div>
+            <span class="status-dot ${statusColorClass}"></span>
+          </div>
+        `;
+        // 핀 클릭이벤트: 카페 선택
+        pin.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectCafe(cafe.id, true); // 리스트 스크롤 시키기
+        });
+        container.appendChild(pin);
+      });
+    }
+    // 2-2. 아래쪽 카페 카드 목록 렌더링
+    function renderCafeList() {
+      const container = document.getElementById('cafe-list-container');
+      container.innerHTML = '';
+      // 필터 적용된 카페만 추출
+      const filteredCafes = cafes.filter(cafe => {
+        const matchesQuiet = !activeFilters.quiet || cafe.noise === 'quiet';
+        const matchesOutlets = !activeFilters.outlets || cafe.hasManyOutlets;
+        return matchesQuiet && matchesOutlets;
+      });
+      if (filteredCafes.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 40px 20px; color: var(--text-sub); font-size: 13px;">
+            조건에 부합하는 공부하기 좋은 카페가 없습니다. 🤫🔌
+          </div>
+        `;
+        return;
+      }
+      filteredCafes.forEach(cafe => {
+        const noiseInfo = NOISE_LABELS[cafe.noise];
+        const seatInfo = SEAT_LABELS[cafe.seats];
+        
+        const card = document.createElement('div');
+        card.className = `cafe-card ${highlightedCafeId === cafe.id ? 'active-card' : ''}`;
+        card.id = `card-${cafe.id}`;
+        
+        // 편의시설 태그 HTML 빌드
+        const featuresHtml = cafe.features.map(f => {
+          const isOutlet = f.includes("콘센트 많음");
+          return `<span class="feature-tag ${isOutlet ? 'outlets-high' : ''}">${f}</span>`;
+        }).join('');
+        card.innerHTML = `
+          <span class="card-click-notice">클릭 시 위치확인</span>
+          <div class="cafe-card-header">
+            <div class="cafe-title-area">
+              <h3 class="cafe-name">${cafe.name}</h3>
+              <div class="cafe-meta">
+                <span class="cafe-dist">현재 위치서 ${cafe.distance}m</span>
+                <span>•</span>
+                <span>도보 ${Math.round(cafe.distance / 70)}분</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="status-badges">
+            <div class="status-badge ${noiseInfo.class}">
+              <span>🔊</span> 소음: ${noiseInfo.text}
+            </div>
+            <div class="status-badge ${seatInfo.class}">
+              <span>🪑</span> 좌석: ${seatInfo.text}
+            </div>
+          </div>
+          <div class="features-container">
+            ${featuresHtml}
+          </div>
+          <div class="card-actions">
+            <button class="report-btn" onclick="openReportSheet(${cafe.id}, event)">
+              <svg style="width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.5;" viewBox="0 0 24 24">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+              실시간 상태 제보
+            </button>
+          </div>
+        `;
+        // 카드 클릭 시 핀 강조 & 지도 중심 이동 느낌 제공
+        card.addEventListener('click', () => {
+          selectCafe(cafe.id, false);
+        });
+        container.appendChild(card);
+      });
+    }
+    // 3. 인터랙티브 비즈니스 로직
+    // 3-1. 카페 선택 하이라이팅 처리
+    function selectCafe(id, shouldScrollList) {
+      highlightedCafeId = (highlightedCafeId === id) ? null : id; // 토글식 활성화
+      
+      // 핀 및 카드 상태 새로고침
+      renderMapPins();
+      renderCafeList();
+      if (highlightedCafeId && shouldScrollList) {
+        // 리스트 내 해당 카드 엘리먼트로 스크롤
+        setTimeout(() => {
+          const cardElement = document.getElementById(`card-${highlightedCafeId}`);
+          if (cardElement) {
+            cardElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }, 100);
+      }
+    }
+    // 3-2. 상단 필터 토글 기능
+    function toggleFilter(type) {
+      activeFilters[type] = !activeFilters[type];
+      
+      // 필터 버튼 UI 업데이트
+      const btn = document.getElementById(`filter-${type}`);
+      if (activeFilters[type]) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+      // 화면 즉각 업데이트
+      renderMapPins();
+      renderCafeList();
+    }
+    // 3-3. 제보 바텀 시트 열기
+    function openReportSheet(cafeId, event) {
+      if (event) {
+        event.stopPropagation(); // 카드 클릭이 겹치지 않게 이벤트 전파 방지
+      }
+      const cafe = cafes.find(c => c.id === cafeId);
+      if (!cafe) return;
+      reportingCafeId = cafeId;
+      document.getElementById('sheet-cafe-name').innerText = `✨ ${cafe.name} 제보`;
+      // 기존 상태 값을 라디오에 세팅
+      document.querySelector(`input[name="noise"][value="${cafe.noise}"]`).checked = true;
+      document.querySelector(`input[name="seats"][value="${cafe.seats}"]`).checked = true;
+      // 바텀 시트 노출 활성화
+      document.getElementById('sheet-backdrop').classList.add('active');
+      document.getElementById('report-sheet').classList.add('active');
+    }
+    // 3-4. 제보 바텀 시트 닫기
+    function closeReportSheet() {
+      document.getElementById('sheet-backdrop').classList.remove('active');
+      document.getElementById('report-sheet').classList.remove('active');
+      reportingCafeId = null;
+    }
+    // 3-5. 제보 완료 및 실시간 업데이트 처리
+    function submitReport() {
+      if (!reportingCafeId) return;
+      const selectedNoise = document.querySelector('input[name="noise"]:checked').value;
+      const selectedSeats = document.querySelector('input[name="seats"]:checked').value;
+      // 1) 메모리 내 데이터 상태 수정
+      const targetCafe = cafes.find(c => c.id === reportingCafeId);
+      if (targetCafe) {
+        targetCafe.noise = selectedNoise;
+        targetCafe.seats = selectedSeats;
+      }
+      // 2) 바텀 시트 닫기
+      closeReportSheet();
+      // 3) UI 갱신 (리스트 및 지도 핀)
+      renderMapPins();
+      renderCafeList();
+      // 4) 성공 알림 토스트 노출
+      showToast(`${targetCafe.name}의 실시간 상태가 제보되었습니다!`);
+    }
+    // 3-6. 토스트 알림 띄우기
+    function showToast(message) {
+      const toast = document.getElementById('toast-message');
+      toast.querySelector('span').innerText = message;
+      toast.classList.add('active');
+      setTimeout(() => {
+        toast.classList.remove('active');
+      }, 2500);
+    }
+    // 지도 영역 클릭 시 하이라이트 해제
+    document.getElementById('map-view').addEventListener('click', (e) => {
+      // 핀 클릭이 아닌 바탕 맵 클릭시 해제
+      if (e.target.closest('.map-pin') === null) {
+        highlightedCafeId = null;
+        renderMapPins();
+        renderCafeList();
+      }
+    });
+    // 앱 기동 시 실행
+    window.onload = init;
+  </script>
+</body>
+</html>
